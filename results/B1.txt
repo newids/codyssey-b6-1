@@ -1,0 +1,46 @@
+[B1] 보너스 | 'IT·컴퓨터' 도서를 대여한 적 있는 회원 — (1) JOIN 방식 (2) 서브쿼리 방식, 결과 동일
+========================================================================
+
+sql> -- (1) JOIN : 세 테이블을 이어 붙인 뒤 조건으로 거른다. 한 회원이 여러 번 빌리면 중복 → DISTINCT 필요
+     SELECT DISTINCT m.id, m.name
+     FROM member AS m
+     INNER JOIN rental   AS r ON r.member_id = m.id
+     INNER JOIN book     AS b ON b.id = r.book_id
+     INNER JOIN category AS c ON c.id = b.category_id
+     WHERE c.name = 'IT·컴퓨터'
+     ORDER BY m.id;
+
++----+--------+
+| id | name   |
++----+--------+
+| 1  | 김민준 |
+| 2  | 이서연 |
+| 3  | 박지호 |
+| 5  | 정예준 |
+| 7  | 조도현 |
++----+--------+
+(5 rows)
+
+sql> -- (2) 서브쿼리 : "IT 도서를 빌린 회원 id 목록"을 먼저 만들고 그 안에 있는지만 본다. 중복이 생기지 않음
+     SELECT m.id, m.name
+     FROM member AS m
+     WHERE m.id IN (
+         SELECT r.member_id
+         FROM rental AS r
+         WHERE r.book_id IN (
+             SELECT b.id FROM book AS b
+             WHERE b.category_id = (SELECT id FROM category WHERE name = 'IT·컴퓨터')
+         )
+     )
+     ORDER BY m.id;
+
++----+--------+
+| id | name   |
++----+--------+
+| 1  | 김민준 |
+| 2  | 이서연 |
+| 3  | 박지호 |
+| 5  | 정예준 |
+| 7  | 조도현 |
++----+--------+
+(5 rows)

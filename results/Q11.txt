@@ -1,0 +1,20 @@
+[Q11] 집계 | 리뷰가 2개 이상인 도서의 평균 평점 랭킹을 구한다 (AVG + COUNT + HAVING)
+========================================================================
+
+sql> SELECT b.title,
+            COUNT(rv.id)            AS review_count,
+            ROUND(AVG(rv.rating), 2) AS avg_rating
+     FROM book AS b
+     INNER JOIN review AS rv ON rv.book_id = b.id
+     GROUP BY b.id, b.title
+     HAVING COUNT(rv.id) >= 2
+     ORDER BY avg_rating DESC, review_count DESC;
+
++--------------------------+--------------+------------+
+| title                    | review_count | avg_rating |
++--------------------------+--------------+------------+
+| SQL로 생각하기           | 3            | 4.67       |
+| 처음 배우는 데이터베이스 | 2            | 4.5        |
+| 새벽 세 시의 도서관      | 2            | 4.5        |
++--------------------------+--------------+------------+
+(3 rows)

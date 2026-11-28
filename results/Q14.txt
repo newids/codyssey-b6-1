@@ -1,0 +1,32 @@
+[Q14] 수정/삭제 | 대여·리뷰 이력이 전혀 없는 휴면 회원을 삭제한다 (FK에 걸리지 않는 행만 삭제)
+========================================================================
+
+sql> -- (1) 삭제 대상 확인
+     SELECT id, name, email
+     FROM member
+     WHERE id NOT IN (SELECT member_id FROM rental)
+       AND id NOT IN (SELECT member_id FROM review);
+
++----+--------+--------------------+
+| id | name   | email              |
++----+--------+--------------------+
+| 12 | 오태윤 | taeyun@example.com |
++----+--------+--------------------+
+(1 rows)
+
+sql> -- (2) 삭제
+     DELETE FROM member
+     WHERE id NOT IN (SELECT member_id FROM rental)
+       AND id NOT IN (SELECT member_id FROM review);
+
+OK (1 rows affected)
+
+sql> -- (3) 삭제 후 회원 수 확인 (12 → 11)
+     SELECT COUNT(*) AS member_count FROM member;
+
++--------------+
+| member_count |
++--------------+
+| 11           |
++--------------+
+(1 rows)

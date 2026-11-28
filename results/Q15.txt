@@ -1,0 +1,32 @@
+[Q15] 인덱스 | rental.member_id에 인덱스를 만들고 실행 계획이 SCAN → SEARCH로 바뀌는지 확인한다
+========================================================================
+
+sql> -- 적용 이유: member_id는 회원별 대여 조회·JOIN·GROUP BY(Q07~Q09)에 반복 사용되는 FK 컬럼인데,
+     --           SQLite는 FK 컬럼에 인덱스를 자동으로 만들지 않아 매번 rental 전체를 훑기 때문이다.
+     -- EXPLAIN QUERY PLAN은 [SQLite 전용] 문법 (MySQL/PostgreSQL은 EXPLAIN)
+     -- (1) 인덱스 생성 전 실행 계획
+     EXPLAIN QUERY PLAN
+     SELECT * FROM rental WHERE member_id = 3;
+
++----+--------+---------+-------------+
+| id | parent | notused | detail      |
++----+--------+---------+-------------+
+| 2  | 0      | 216     | SCAN rental |
++----+--------+---------+-------------+
+(1 rows)
+
+sql> -- (2) 인덱스 생성
+     CREATE INDEX idx_rental_member_id ON rental (member_id);
+
+OK
+
+sql> -- (3) 인덱스 생성 후 실행 계획
+     EXPLAIN QUERY PLAN
+     SELECT * FROM rental WHERE member_id = 3;
+
++----+--------+---------+--------------------------------------------------------------+
+| id | parent | notused | detail                                                       |
++----+--------+---------+--------------------------------------------------------------+
+| 3  | 0      | 61      | SEARCH rental USING INDEX idx_rental_member_id (member_id=?) |
++----+--------+---------+--------------------------------------------------------------+
+(1 rows)

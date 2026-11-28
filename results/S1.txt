@@ -1,0 +1,19 @@
+[S1] 점검 | 테이블 목록과 각 테이블의 행 수 — 5개 테이블 모두 10행 이상인지 확인한다
+========================================================================
+
+sql> SELECT 'category' AS table_name, COUNT(*) AS row_count FROM category
+     UNION ALL SELECT 'member', COUNT(*) FROM member
+     UNION ALL SELECT 'book',   COUNT(*) FROM book
+     UNION ALL SELECT 'rental', COUNT(*) FROM rental
+     UNION ALL SELECT 'review', COUNT(*) FROM review;
+
++------------+-----------+
+| table_name | row_count |
++------------+-----------+
+| category   | 10        |
+| member     | 12        |
+| book       | 15        |
+| rental     | 20        |
+| review     | 13        |
++------------+-----------+
+(5 rows)

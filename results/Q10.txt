@@ -1,0 +1,27 @@
+[Q10] 집계 | 분류별 보유 도서 수·총 가격·평균 가격을 집계한다 (COUNT + SUM + AVG)
+========================================================================
+
+sql> SELECT c.name AS category_name,
+            COUNT(b.id)          AS book_count,
+            SUM(b.price)         AS total_price,
+            ROUND(AVG(b.price))  AS avg_price
+     FROM category AS c
+     INNER JOIN book AS b ON b.category_id = c.id
+     GROUP BY c.id, c.name
+     ORDER BY book_count DESC, total_price DESC;
+
++---------------+------------+-------------+-----------+
+| category_name | book_count | total_price | avg_price |
++---------------+------------+-------------+-----------+
+| IT·컴퓨터     | 4          | 125000      | 31250     |
+| 소설          | 3          | 42000       | 14000     |
+| 예술          | 1          | 25000       | 25000     |
+| 역사          | 1          | 22000       | 22000     |
+| 과학          | 1          | 18000       | 18000     |
+| 경제·경영     | 1          | 17000       | 17000     |
+| 인문          | 1          | 16500       | 16500     |
+| 자기계발      | 1          | 15000       | 15000     |
+| 에세이        | 1          | 12000       | 12000     |
+| 아동          | 1          | 11000       | 11000     |
++---------------+------------+-------------+-----------+
+(10 rows)

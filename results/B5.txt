@@ -1,0 +1,43 @@
+[B5] 보너스 | FK 정합성 깨뜨려 보기 — 없는 회원 참조·자식 있는 부모 삭제는 막히고, 올바른 값은 통과한다
+========================================================================
+
+sql> -- (0) FK 검사가 켜져 있는지 확인 (1 = ON)  [SQLite 전용]
+     PRAGMA foreign_keys;
+
++--------------+
+| foreign_keys |
++--------------+
+| 1            |
++--------------+
+(1 rows)
+
+sql> -- (1) 실패: 존재하지 않는 회원(999)이 책을 빌리는 기록 → FOREIGN KEY constraint failed
+     INSERT INTO rental (member_id, book_id, rented_at, due_date, status)
+     VALUES (999, 2, '2026-11-28', '2026-12-12', 'RENTED');
+
+!! 실행 차단됨 -> IntegrityError: FOREIGN KEY constraint failed
+
+sql> -- (2) 실패: 대여 기록이 남아 있는 도서(5번)를 삭제 → 자식(rental, review)이 고아가 되므로 차단
+     DELETE FROM book WHERE id = 5;
+
+!! 실행 차단됨 -> IntegrityError: FOREIGN KEY constraint failed
+
+sql> -- (3) 수정: 실제 존재하는 회원(11번 한유나)으로 다시 입력 → 성공
+     INSERT INTO rental (member_id, book_id, rented_at, due_date, status)
+     VALUES (11, 2, '2026-11-28', '2026-12-12', 'RENTED');
+
+OK (1 rows affected)
+
+sql> -- (4) 확인: 방금 들어간 행이 회원·도서와 제대로 연결되는지 JOIN으로 확인
+     SELECT r.id, m.name, b.title, r.rented_at, r.status
+     FROM rental AS r
+     INNER JOIN member AS m ON m.id = r.member_id
+     INNER JOIN book   AS b ON b.id = r.book_id
+     WHERE r.member_id = 11;
+
++----+--------+------------------+------------+--------+
+| id | name   | title            | rented_at  | status |
++----+--------+------------------+------------+--------+
+| 21 | 한유나 | 바다로 가는 기차 | 2026-11-28 | RENTED |
++----+--------+------------------+------------+--------+
+(1 rows)

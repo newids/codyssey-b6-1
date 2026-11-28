@@ -1,0 +1,23 @@
+[B3] 리포트 | 지표2 — 가장 많이 대여된 인기 도서 TOP 5 (구매·비치 수량 결정 근거)
+========================================================================
+
+sql> SELECT b.title,
+            c.name      AS category_name,
+            COUNT(r.id) AS rental_count
+     FROM book AS b
+     INNER JOIN category AS c ON c.id = b.category_id
+     LEFT JOIN rental    AS r ON r.book_id = b.id
+     GROUP BY b.id, b.title, c.name
+     ORDER BY rental_count DESC, b.title
+     LIMIT 5;
+
++--------------------------+---------------+--------------+
+| title                    | category_name | rental_count |
++--------------------------+---------------+--------------+
+| SQL로 생각하기           | IT·컴퓨터     | 4            |
+| 처음 배우는 데이터베이스 | IT·컴퓨터     | 3            |
+| 데이터 모델링 실전       | IT·컴퓨터     | 2            |
+| 새벽 세 시의 도서관      | 소설          | 2            |
+| 겨울 정원의 편지         | 소설          | 1            |
++--------------------------+---------------+--------------+
+(5 rows)

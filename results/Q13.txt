@@ -1,0 +1,37 @@
+[Q13] 수정/삭제 | 반납 예정일이 지난 대여 기록을 연체(OVERDUE) 상태로 업데이트한다
+========================================================================
+
+sql> -- (1) 변경 전: 대상 확인
+     SELECT id, member_id, book_id, due_date, status
+     FROM rental
+     WHERE status = 'RENTED' AND due_date < '2026-11-28';
+
++----+-----------+---------+------------+--------+
+| id | member_id | book_id | due_date   | status |
++----+-----------+---------+------------+--------+
+| 12 | 1         | 14      | 2026-11-15 | RENTED |
+| 13 | 9         | 12      | 2026-11-17 | RENTED |
+| 15 | 2         | 4       | 2026-11-24 | RENTED |
++----+-----------+---------+------------+--------+
+(3 rows)
+
+sql> -- (2) 변경
+     UPDATE rental
+     SET status = 'OVERDUE'
+     WHERE status = 'RENTED' AND due_date < '2026-11-28';
+
+OK (3 rows affected)
+
+sql> -- (3) 변경 후: 결과 확인
+     SELECT id, member_id, book_id, due_date, status
+     FROM rental
+     WHERE status = 'OVERDUE';
+
++----+-----------+---------+------------+---------+
+| id | member_id | book_id | due_date   | status  |
++----+-----------+---------+------------+---------+
+| 12 | 1         | 14      | 2026-11-15 | OVERDUE |
+| 13 | 9         | 12      | 2026-11-17 | OVERDUE |
+| 15 | 2         | 4       | 2026-11-24 | OVERDUE |
++----+-----------+---------+------------+---------+
+(3 rows)

@@ -1,0 +1,26 @@
+[B4] 리포트 | 지표3 — 회원별 연체율 (연체 중이거나 늦게 반납한 비율이 높은 회원 관리)
+========================================================================
+
+sql> SELECT m.name,
+            COUNT(r.id) AS rental_count,
+            SUM(CASE WHEN r.status = 'OVERDUE' OR r.returned_at > r.due_date
+                     THEN 1 ELSE 0 END) AS late_count,
+            ROUND(100.0 * SUM(CASE WHEN r.status = 'OVERDUE' OR r.returned_at > r.due_date
+                                   THEN 1 ELSE 0 END) / COUNT(r.id), 1) AS late_rate_pct
+     FROM member AS m
+     INNER JOIN rental AS r ON r.member_id = m.id
+     GROUP BY m.id, m.name
+     HAVING SUM(CASE WHEN r.status = 'OVERDUE' OR r.returned_at > r.due_date
+                     THEN 1 ELSE 0 END) > 0
+     ORDER BY late_rate_pct DESC, late_count DESC;
+
++--------+--------------+------------+---------------+
+| name   | rental_count | late_count | late_rate_pct |
++--------+--------------+------------+---------------+
+| 장서윤 | 1            | 1          | 100           |
+| 박지호 | 3            | 2          | 66.7          |
+| 정예준 | 2            | 1          | 50            |
+| 김민준 | 3            | 1          | 33.3          |
+| 이서연 | 3            | 1          | 33.3          |
++--------+--------------+------------+---------------+
+(5 rows)

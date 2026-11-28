@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도서 대여 DB ERD</title>
+<style>
+  :root {
+    --ink: #1f2937; --muted: #6b7280; --line: #94a3b8; --border: #cbd5e1;
+    --head: #eef2ff; --pk: #b45309; --fk: #1d4ed8; --uq: #047857;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #ffffff; color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  }
+  #canvas { position: relative; width: 1180px; height: 720px; }
+  h1 { position: absolute; left: 40px; top: 8px; margin: 0; font-size: 20px; }
+  .sub { position: absolute; left: 40px; top: 36px; font-size: 13px; color: var(--muted); }
+  .table {
+    position: absolute; width: 300px; background: #fff;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .table header {
+    background: var(--head); padding: 8px 12px; font-weight: 700; font-size: 15px;
+    display: flex; justify-content: space-between; border-bottom: 1px solid var(--border);
+  }
+  .table header small { font-weight: 400; color: var(--muted); }
+  .row {
+    display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; align-items: center;
+    padding: 4px 12px; font-size: 13px; border-top: 1px solid #f1f5f9;
+  }
+  .row:first-of-type { border-top: none; }
+  .key { font-size: 10px; font-weight: 700; }
+  .pk { color: var(--pk); } .fk { color: var(--fk); } .uq { color: var(--uq); }
+  .type { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .rel { stroke: var(--line); stroke-width: 2; fill: none; }
+  .card { font-size: 14px; font-weight: 700; fill: var(--ink); }
+  .rel-label { font-size: 12px; fill: var(--muted); }
+  .legend { position: absolute; right: 40px; top: 16px; font-size: 12px; color: var(--muted); }
+  .legend span { margin-left: 12px; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <h1>동네 도서관 "도서 대여" ERD</h1>
+  <div class="sub">5개 테이블 · 1:N 관계 5개 · SQLite</div>
+  <div class="legend"><span class="pk">PK 기본키</span><span class="fk">FK 외래키</span><span class="uq">UQ 유일</span><span>NN = NOT NULL</span></div>
+  <svg id="links"></svg>
+</div>
+<script>
+const TABLES = [
+  { id: "category", label: "도서 분류", x: 40, y: 90, cols: [
+    ["PK", "id", "INTEGER"], ["UQ", "name", "VARCHAR(50) NN"], ["", "description", "VARCHAR(200)"] ] },
+  { id: "book", label: "도서", x: 440, y: 90, cols: [
+    ["PK", "id", "INTEGER"], ["FK", "category_id", "INTEGER NN"], ["", "title", "VARCHAR(200) NN"],
+    ["", "author", "VARCHAR(100) NN"], ["UQ", "isbn", "CHAR(13) NN"],
+    ["", "published_year", "INTEGER"], ["", "price", "INTEGER NN"] ] },
+  { id: "review", label: "리뷰", x: 840, y: 90, cols: [
+    ["PK", "id", "INTEGER"], ["FK", "member_id", "INTEGER NN"], ["FK", "book_id", "INTEGER NN"],
+    ["", "rating", "INTEGER 1~5"], ["", "content", "TEXT"], ["", "created_at", "DATE NN"] ] },
+  { id: "rental", label: "대여 기록", x: 440, y: 440, cols: [
+    ["PK", "id", "INTEGER"], ["FK", "member_id", "INTEGER NN"], ["FK", "book_id", "INTEGER NN"],
+    ["", "rented_at", "DATE NN"], ["", "due_date", "DATE NN"], ["", "returned_at", "DATE"],
+    ["", "status", "VARCHAR(10) NN"] ] },
+  { id: "member", label: "회원", x: 840, y: 440, cols: [
+    ["PK", "id", "INTEGER"], ["", "name", "VARCHAR(50) NN"], ["UQ", "email", "VARCHAR(100) NN"],
+    ["", "phone", "VARCHAR(20)"], ["", "joined_at", "DATE NN"] ] },
+];
+// [부모, 자식, 연결 방향, 관계 설명]
+const LINKS = [
+  ["category", "book", "h", "분류 1개 : 도서 N권"],
+  ["book", "review", "h", "도서 1권 : 리뷰 N개"],
+  ["book", "rental", "v", "도서 1권 : 대여 N건"],
+  ["member", "rental", "h", "회원 1명 : 대여 N건"],
+  ["member", "review", "v", "회원 1명 : 리뷰 N개"],
+];
+
+const canvas = document.getElementById("canvas");
+const keyClass = { PK: "pk", FK: "fk", UQ: "uq" };
+for (const t of TABLES) {
+  const el = document.createElement("div");
+  el.className = "table"; el.id = t.id;
+  el.style.left = t.x + "px"; el.style.top = t.y + "px";
+  el.innerHTML = `<header>${t.id}<small>${t.label}</small></header>` + t.cols.map(([k, n, ty]) =>
+    `<div class="row"><span class="key ${keyClass[k] || ""}">${k}</span><span>${n}</span><span class="type">${ty}</span></div>`
+  ).join("");
+  canvas.appendChild(el);
+}
+
+const svg = document.getElementById("links");
+const box = (id) => {
+  const r = document.getElementById(id).getBoundingClientRect();
+  const c = canvas.getBoundingClientRect();
+  return { l: r.left - c.left, r: r.right - c.left, t: r.top - c.top, b: r.bottom - c.top };
+};
+const add = (tag, attrs, text) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+  if (text) n.textContent = text;
+  svg.appendChild(n);
+};
+for (const [parent, child, dir, label] of LINKS) {
+  const p = box(parent), c = box(child);
+  let x1, y1, x2, y2;
+  if (dir === "h") {
+    const y = Math.min(p.b, c.b) - 40;
+    const parentLeft = p.l < c.l;
+    x1 = parentLeft ? p.r : p.l; x2 = parentLeft ? c.l : c.r; y1 = y2 = y;
+  } else {
+    const x = (Math.max(p.l, c.l) + Math.min(p.r, c.r)) / 2;
+    const parentTop = p.t < c.t;
+    y1 = parentTop ? p.b : p.t; y2 = parentTop ? c.t : c.b; x1 = x2 = x;
+  }
+  add("line", { x1, y1, x2, y2, class: "rel" });
+  // 자식 쪽 끝에 까마귀발(N) 표시
+  const ux = Math.sign(x2 - x1), uy = Math.sign(y2 - y1);
+  const bx = x2 - ux * 14, by = y2 - uy * 14;
+  for (const off of [-8, 0, 8]) {
+    add("line", { x1: bx, y1: by, x2: x2 + (uy ? off : 0), y2: y2 + (ux ? off : 0), class: "rel" });
+  }
+  // 부모 쪽 끝에 단일 막대(1) 표시
+  const sx = x1 + ux * 10, sy = y1 + uy * 10;
+  add("line", { x1: sx - uy * 8, y1: sy - ux * 8, x2: sx + uy * 8, y2: sy + ux * 8, class: "rel" });
+  add("text", { x: x1 + ux * 16 + (uy ? 10 : 0), y: y1 + uy * 26 + (ux ? -8 : 0), class: "card" }, "1");
+  add("text", { x: x2 - ux * 28 + (uy ? 10 : 0), y: y2 - uy * 20 + (ux ? -8 : 0), class: "card" }, "N");
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  add("text", { x: dir === "h" ? mx : mx + 14, y: dir === "h" ? my + 20 : my + 4,
+    "text-anchor": dir === "h" ? "middle" : "start", class: "rel-label" }, label);
+}
+</script>
+</body>
+</html>

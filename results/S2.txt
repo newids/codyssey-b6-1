@@ -1,0 +1,18 @@
+[S2] 점검 | 테이블별 PK 컬럼 — 모든 테이블에 PK가 있는지 확인한다 [SQLite 전용: pragma_table_info]
+========================================================================
+
+sql> SELECT m.name AS table_name, p.name AS pk_column, p.type AS pk_type
+     FROM sqlite_master AS m, pragma_table_info(m.name) AS p
+     WHERE m.type = 'table' AND p.pk > 0
+     ORDER BY m.name;
+
++------------+-----------+---------+
+| table_name | pk_column | pk_type |
++------------+-----------+---------+
+| book       | id        | INTEGER |
+| category   | id        | INTEGER |
+| member     | id        | INTEGER |
+| rental     | id        | INTEGER |
+| review     | id        | INTEGER |
++------------+-----------+---------+
+(5 rows)

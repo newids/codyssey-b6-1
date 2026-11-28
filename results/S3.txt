@@ -1,0 +1,19 @@
+[S3] 점검 | FK 목록 — 어떤 자식 컬럼이 어떤 부모를 참조하는지(1:N 관계) 확인한다 [SQLite 전용: pragma_foreign_key_list]
+========================================================================
+
+sql> SELECT m.name AS child_table, f."from" AS child_column,
+            f."table" AS parent_table, f."to" AS parent_column
+     FROM sqlite_master AS m, pragma_foreign_key_list(m.name) AS f
+     WHERE m.type = 'table'
+     ORDER BY m.name, f."from";
+
++-------------+--------------+--------------+---------------+
+| child_table | child_column | parent_table | parent_column |
++-------------+--------------+--------------+---------------+
+| book        | category_id  | category     | id            |
+| rental      | book_id      | book         | id            |
+| rental      | member_id    | member       | id            |
+| review      | book_id      | book         | id            |
+| review      | member_id    | member       | id            |
++-------------+--------------+--------------+---------------+
+(5 rows)

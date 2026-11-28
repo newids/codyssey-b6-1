@@ -1,0 +1,19 @@
+[B2] 리포트 | 지표1 — 월별 대여 건수 추이 (대여가 늘고 있는가?)
+========================================================================
+
+sql> -- SUBSTR은 SQLite/MySQL/PostgreSQL 공통. 날짜 전용 함수(strftime 등)는 DB마다 달라 피했다.
+     SELECT SUBSTR(rented_at, 1, 7) AS rental_month,
+            COUNT(*)                AS rental_count
+     FROM rental
+     GROUP BY SUBSTR(rented_at, 1, 7)
+     ORDER BY rental_month;
+
++--------------+--------------+
+| rental_month | rental_count |
++--------------+--------------+
+| 2026-08      | 3            |
+| 2026-09      | 4            |
+| 2026-10      | 4            |
+| 2026-11      | 9            |
++--------------+--------------+
+(4 rows)
