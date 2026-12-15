@@ -3,6 +3,8 @@
 -- 실행 : 01_schema.sql, 02_seed.sql 실행 직후
 -- =====================================================================
 
+PRAGMA foreign_keys = ON;  -- [SQLite 전용] 연결마다 FK 검사 켜기
+
 -- [S1] 점검 | 테이블 목록과 각 테이블의 행 수 — 5개 테이블 모두 10행 이상인지 확인한다
 SELECT 'category' AS table_name, COUNT(*) AS row_count FROM category
 UNION ALL SELECT 'member', COUNT(*) FROM member

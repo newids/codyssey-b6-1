@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HEADER_PATTERN = re.compile(r"^--\s*\[(?P<id>[A-Z]\d+)\]\s*(?P<category>[^|]+)\|\s*(?P<desc>.+)$")
+LEADING_COMMENTS = re.compile(r"\A(?:\s*--[^\n]*\n)+\s*")
 NULL_TEXT = "NULL"
 
 
@@ -86,7 +87,9 @@ def parse_sections(path: Path) -> list[Section]:
 # -------------------------------------------------------------- execution
 def run_statement(conn: sqlite3.Connection, sql: str) -> StatementResult:
     try:
-        cursor = conn.execute(sql)
+        # 구버전 Python(예: macOS 기본 3.9)은 주석으로 시작하는 DML의 rowcount를 -1로 돌려준다.
+        # 실행할 때만 앞쪽 주석을 떼고, 결과 파일에는 원문(sql)을 그대로 남긴다.
+        cursor = conn.execute(LEADING_COMMENTS.sub("", sql))
         if cursor.description:
             columns = tuple(col[0] for col in cursor.description)
             return StatementResult(sql=sql, columns=columns, rows=tuple(cursor.fetchall()))

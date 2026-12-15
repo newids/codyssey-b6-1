@@ -53,7 +53,7 @@ sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
 tests/      스키마/데이터/제약조건/쿼리 검증 (unittest, 표준 라이브러리만)
-docs/       GUIDE · LEARNING · EVALUATION · DEMO · erd.html/png
+docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · erd.html/png
 ```
 
 ## 문서
@@ -61,6 +61,7 @@ docs/       GUIDE · LEARNING · EVALUATION · DEMO · erd.html/png
 | 문서 | 용도 |
 |------|------|
 | [B6-1.md](B6-1.md) | 과제 원문 (읽기 편하게 서식만 정리) |
+| [docs/STEP_BY_STEP.md](docs/STEP_BY_STEP.md) | 따라 하기: 단계별 실행 명령과 확인 기준 |
 | [docs/GUIDE.md](docs/GUIDE.md) | 과제 수행 가이드: 단계별로 무엇을 어떻게 했는지 |
 | [docs/LEARNING.md](docs/LEARNING.md) | 학습 내용 요약: 개념 정리 |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | 평가항목별 답변 |
