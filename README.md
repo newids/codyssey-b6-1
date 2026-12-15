@@ -53,7 +53,7 @@ sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
 tests/      스키마/데이터/제약조건/쿼리 검증 (unittest, 표준 라이브러리만)
-docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · erd.html/png
+docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png
 ```
 
 ## 문서
@@ -66,3 +66,4 @@ docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · erd.html/
 | [docs/LEARNING.md](docs/LEARNING.md) | 학습 내용 요약: 개념 정리 |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | 평가항목별 답변 |
 | [docs/DEMO.md](docs/DEMO.md) | 시연 순서와 멘트 |
+| [docs/APPENDIX.md](docs/APPENDIX.md) | 부록: 반복되는 CASE 식을 CTE로 없애기, CHECK 제약조건, ORM, N:N 관계 |
