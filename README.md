@@ -26,7 +26,6 @@
 | 쿼리 15개 SQL | [`sql/03_queries.sql`](sql/03_queries.sql) |
 | 실행 결과(텍스트) 폴더 | [`results/`](results/) — `Q01.txt`~`Q15.txt`, `ALL_RESULTS.txt` |
 | (선택) ERD 이미지 | [`docs/erd.png`](docs/erd.png) |
-| (선택) 테이블 관계 그래프 | [`docs/erd-graphify.svg`](docs/erd-graphify.svg) · [`docs/erd-graphify.html`](docs/erd-graphify.html) — graphify로 `sql/01_schema.sql`에서 추출 |
 | (보너스) | [`sql/04_bonus.sql`](sql/04_bonus.sql) → `results/B1~B5.txt` |
 | (점검용) | [`sql/00_check.sql`](sql/00_check.sql) → `results/S1~S4.txt` (행 수·PK·FK 목록) |
 
@@ -54,7 +53,7 @@ sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
 tests/      스키마/데이터/제약조건/쿼리 검증 (unittest, 표준 라이브러리만)
-docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png · erd-graphify.html/svg
+docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png
 ```
 
 ## 문서
