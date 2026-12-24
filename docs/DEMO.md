@@ -5,8 +5,11 @@
 ```bash
 cd codyssey-b6-1
 ./scripts/run_all.sh                         # DB 재생성 + results/ 갱신
-python3 -m unittest discover -s tests        # 31 tests OK 확인
+python3 -m unittest discover -s tests        # 37 tests OK 확인
 ```
+
+> 재생기로 진행할 때는 `demo/player/index.html`을 열고 `명령마다 멈춤`을 켠 뒤 Space로 넘깁니다. 평가항목 번호를 누르면 그 질문으로 바로 이동합니다.
+> 실제 실행을 보여 달라는 요청에는 아래 순서대로 터미널에서 직접 실행합니다.
 
 화면은 터미널과 에디터(`sql/`, `results/` 폴더) 두 개를 띄워 둡니다.
 

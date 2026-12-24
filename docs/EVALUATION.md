@@ -15,7 +15,7 @@
 | 쿼리 15개 범주 충족? | 기본 조회 4(Q01~04) · 조인 4(Q05~08, INNER 3/LEFT 1) · 집계 3(Q09~11) · 서브쿼리 1(Q12) · 수정/삭제 2(Q13 UPDATE, Q14 DELETE) · 인덱스 1(Q15) | `03_queries.sql` |
 | 쿼리별 실행 결과? | 쿼리마다 SQL과 결과 표를 텍스트로 저장 | `results/Q01.txt`~`Q15.txt`, `ALL_RESULTS.txt` |
 
-추가로 `python3 -m unittest discover -s tests`의 테스트 31개가 위 조건을 자동으로 검증합니다.
+추가로 `python3 -m unittest discover -s tests`의 테스트 37개가 위 조건과 시연 재생기의 내용을 자동으로 검증합니다.
 
 ---
 
