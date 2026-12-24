@@ -75,7 +75,7 @@ python3 demo/player/build_player.py
 sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
-demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: index.html · *.js)
+demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: index.html · *.js · narration/ 음성)
 tests/      스키마/데이터/제약조건/쿼리/재생기 검증 (unittest, 표준 라이브러리만)
 docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png
 ```
@@ -90,5 +90,5 @@ docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX 
 | [docs/LEARNING.md](docs/LEARNING.md) | 학습 내용 요약: 개념 정리 |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | 평가항목별 답변 |
 | [docs/DEMO.md](docs/DEMO.md) | 시연 순서와 멘트 |
-| [모션 그래픽 영상(mp4)](https://newids.github.io/codyssey-b6-1/video/walkthrough.mp4) | 모션 그래픽(2분 47초, 무음): STEP_BY_STEP 9단계의 과정과 실행 결과. [브라우저 재생](https://newids.github.io/codyssey-b6-1/video/)도 가능. mp4는 저장소에 두지 않고 `main`에 푸시하면 GitHub Actions가 녹화해 배포하며, 직접 만들려면 `python3 scripts/render_motion.py`를 실행. 일부 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 레시피를 캔버스로 다시 구현 |
+| [모션 그래픽 영상(mp4)](https://newids.github.io/codyssey-b6-1/video/walkthrough.mp4) | 모션 그래픽(2분 40초, 한국어 나레이션·배경음악·효과음): STEP_BY_STEP의 과정과 실행 결과(8단계 "실행 결과 저장"은 빼고 번호를 다시 매김). [브라우저 재생](https://newids.github.io/codyssey-b6-1/video/)도 가능. mp4는 저장소에 두지 않고 `main`에 푸시하면 GitHub Actions가 녹화해 배포하며, 직접 만들려면 `python3 scripts/render_motion.py`를 실행. 소리는 mp4에만 있고 브라우저 재생에는 없음. 나레이션은 [Supertonic](https://github.com/supertone-inc/supertonic)으로 만든 AI 합성 음성이며, 대본(`demo/video/narration.json`)을 고치면 `python3 scripts/make_narration.py`로 다시 만듦. 배경음악과 효과음은 `scripts/motion_sound.py`가 직접 합성. 일부 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 레시피를 캔버스로 다시 구현 |
 | [docs/APPENDIX.md](docs/APPENDIX.md) | 부록: 반복되는 CASE 식을 CTE로 없애기, CHECK 제약조건, ORM, N:N 관계 |

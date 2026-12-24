@@ -1,7 +1,7 @@
 // 장면을 이어 붙이고 재생한다. 렌더러는 window.renderAt(초)로 원하는 프레임을 그린다.
 const SCENES = [introScene, envScene, designScene, schemaScene, grazeScene, seedScene, constraintScene,
   relayScene, shelfScene, joinTableScene, joinMemberScene, aggregateScene, changeScene, indexScene,
-  bonusScene, saveScene, verifyScene, outroScene]
+  bonusScene, verifyScene, outroScene]
   .reduce((list, s) => [...list, { ...s, start: list.length ? list.at(-1).start + list.at(-1).dur : 0 }], []);
 const DURATION = SCENES.at(-1).start + SCENES.at(-1).dur;
 

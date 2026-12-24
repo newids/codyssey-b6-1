@@ -1,12 +1,14 @@
-"""demo/video/index.html을 프레임 단위로 그려 demo/video/walkthrough.mp4로 저장한다.
+"""demo/video/index.html을 프레임 단위로 그리고 소리를 입혀 demo/video/walkthrough.mp4로 저장한다.
 
-필요: ffmpeg, pip install playwright && playwright install chromium
+필요: ffmpeg, pip install numpy playwright && playwright install chromium
 사용: python3 scripts/render_motion.py                  전체 영상
+      python3 scripts/render_motion.py --sound-only     화면은 그대로 두고 소리만 다시 입힌다
       python3 scripts/render_motion.py --stills 3 12.5  해당 초의 화면만 PNG로 저장(--out 폴더)
 """
 
 import argparse
 import base64
+import shutil
 import subprocess
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -59,7 +61,7 @@ def render_segment(first: int, last: int, target: Path) -> Path:
     return target
 
 
-def render_video(duration: float) -> None:
+def render_video(duration: float, output: Path) -> None:
     """모든 화면이 시간만의 함수이므로 구간을 나눠 동시에 그린 뒤 이어 붙인다."""
     total = round(duration * FPS)
     cuts = [total * i // WORKERS for i in range(WORKERS + 1)]
@@ -70,27 +72,43 @@ def render_video(duration: float) -> None:
         listing = Path(tmp) / "parts.txt"
         listing.write_text("".join(f"file '{part}'\n" for part in parts), encoding="utf-8")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
-                        "-c", "copy", "-movflags", "+faststart", str(MP4)], check=True)
+                        "-c", "copy", str(output)], check=True)
+
+
+def add_sound(picture: Path, sound: dict, work: Path) -> None:
+    from motion_sound import write_soundtrack
+
+    track, joined = write_soundtrack(sound, work), work / "joined.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(picture), "-i", str(track), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-metadata:s:a:0", "language=kor",
+                    "-movflags", "+faststart", str(joined)], check=True)
+    shutil.move(joined, MP4)
     print(f"saved: {MP4}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stills", nargs="+", type=float, metavar="SEC")
+    parser.add_argument("--sound-only", action="store_true")
     parser.add_argument("--out", type=Path, default=Path("."))
     args = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = open_stage(browser)
-        duration = page.evaluate("DURATION")
+        sound = page.evaluate("SOUND")
         print(page.evaluate("SCENE_STARTS.map(s => `${s.start.toFixed(1)} ${s.name}`).join('\\n')"))
         if args.stills:
             args.out.mkdir(parents=True, exist_ok=True)
             for sec in args.stills:
                 (args.out / f"{sec:07.2f}.png").write_bytes(grab(page, sec, "image/png"))
         browser.close()
-    if not args.stills:
-        render_video(duration)
+    if args.stills:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        picture = MP4 if args.sound_only else Path(tmp) / "picture.mp4"
+        if not args.sound_only:
+            render_video(sound["duration"], picture)
+        add_sound(picture, sound, Path(tmp))
 
 
 if __name__ == "__main__":

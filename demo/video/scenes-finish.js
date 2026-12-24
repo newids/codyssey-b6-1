@@ -1,4 +1,4 @@
-// Step 7~9: 보너스, 결과 저장, 검증 + 마무리
+// Step 7~8: 보너스, 검증 + 마무리
 function sameFive(t) {
   [['JOIN + DISTINCT', R.B1[0], 130], ['서브쿼리 IN', R.B1[1], 1090]].forEach(([name, table, x], k) => {
     const p = P(t, 0.1 + k * 0.2);
@@ -68,26 +68,6 @@ const bonusScene = {
   },
 };
 
-const saveScene = {
-  name: 'save', step: 8, dur: 6.4,
-  captions: [[0, '스크립트 하나로 DB를 새로 만들고 쿼리별 결과를 파일로 남깁니다.'], [3.9, '차단 기록은 일부러 오류를 낸 B5와 전체 합본에만 있습니다.']],
-  term: [{ at: 0.3, cmd: 'bash scripts/run_all.sh', out: D.saveLog, wait: 1.6 }, { at: 3.9, cmd: 'grep -l "실행 차단됨" results/*.txt', out: D.blockedFiles.map(f => `results/${f}`).join('  ') }],
-  draw(t) {
-    D.files.forEach((f, i) => {
-      const p = P(t, 0.7 + i * 0.06, 0.6), x = 130 + (i % 7) * 184, y = 190 + Math.floor(i / 7) * 168;
-      const hot = D.blockedFiles.includes(f) ? P(t, 4.6, 0.3) : 0, name = f.replace('.txt', '');
-      at(mix(960, x + 86, p), mix(1000, y + 75, p), { s: mix(0.4, 1, p), a: p }, () => {
-        paper(-86, -75, 172, 150, { r: 10, fill: hot > 0.5 ? C.yellow : C.card });
-        T(name === 'ALL_RESULTS' ? 'ALL' : name, 0, -14, { size: 46, w: 800, align: 'center' });
-        T(name === 'ALL_RESULTS' ? '전체 합본' : '.txt', 0, 34, { size: 24, w: 600, c: hot > 0.5 ? C.ink : C.muted, align: 'center' });
-      });
-    });
-    const n = D.files.filter((_, i) => t > 0.7 + i * 0.06 + 0.3).length;
-    stat(n, '개', 1470, 340, { size: 190, c: C.yellow, label: 'results/' });
-    ['핵심 쿼리 15', '보너스 5', '점검 4', '전체 합본 1'].forEach((s, i) => fade(P(t, 2.4 + i * 0.12), () => T(s, 1474, 510 + i * 56, { size: 34, w: 600, c: C.pale })));
-  },
-};
-
 const TESTS = Number(D.tests[0].match(/\d+/)[0]);
 const DELIVER = [['스키마 생성 SQL', 'sql/01_schema.sql'], ['샘플 데이터 SQL', 'sql/02_seed.sql'], ['쿼리 15개 SQL', 'sql/03_queries.sql'], ['실행 결과 폴더', 'results/'], ['ERD (선택)', 'docs/erd.png']];
 // list-stack-press: 제출물 다섯 장이 아래에서 날아와 쌓이고, 떨어질 때마다 더미가 눌렸다 돌아온다
@@ -126,7 +106,7 @@ function deliverStack(t) {
   });
 }
 const verifyScene = {
-  name: 'verify', step: 9, dur: 8.2,
+  name: 'verify', step: 8, dur: 8.2,
   captions: [[0, `요구사항을 자동 테스트 ${TESTS}개로 확인합니다.`], [3.5, '제출물이 모두 있는지 확인합니다.']],
   term: [{ at: 0.3, cmd: 'python3 -m unittest discover -s tests', out: `${D.tests[0]}   ${D.tests[1]}`, wait: 2 }, { at: 3.7, cmd: 'git status --short' }],
   draw(t) {
@@ -145,7 +125,7 @@ const outroScene = {
   name: 'outro', dur: 5.6,
   draw(t) {
     const a = P(t, 0.2, 0.8);
-    at(130, mix(290, 260, a), { a }, () => T('9단계 완료', 0, 0, { size: 104, w: 800, c: C.card }));
+    at(130, mix(290, 260, a), { a }, () => T(`${STEPS.length}단계 완료`, 0, 0, { size: 104, w: 800, c: C.card }));
     [[D.tableList.length, '테이블'], [D.seed.fks.length, '1:N 관계'], [15, '핵심 쿼리'], [D.files.length, '결과 파일'], [TESTS, '테스트 통과']].forEach(([n, l], i) => {
       const p = P(t, 0.7 + i * 0.15);
       at(130, mix(440, 420, p) + i * 100, { a: p }, () => {
@@ -153,6 +133,6 @@ const outroScene = {
         T(l, 156, 6, { size: 40, w: 600, c: C.card });
       });
     });
-    cabinet(920, 226, t, 0, { done: 0.8 });
+    cabinet(920, 122, t, 0, { done: 0.8 });
   },
 };

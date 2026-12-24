@@ -10,7 +10,7 @@ function drawer(x, y, w, h, { n, label, open = 0, done = 0, on = false }) {
     box(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, { r: 8, fill: on ? '#34705F' : '#2A6153', stroke: C.line, lw: 1.5 });
     paper(-w / 2 + 34, -h / 2 + 30, w - 68, 74, { r: 6 });
     T(n, -w / 2 + 52, -h / 2 + 68, { size: 32, w: 800, c: C.blue });
-    T(label, -w / 2 + 84, -h / 2 + 68, { size: label.length > 9 ? 19.5 : label.length > 7 ? 22 : 25, w: 700 });
+    T(label, -w / 2 + 84, -h / 2 + 68, { size: 28, w: 700 });
     if (done > 0) check(0, h / 2 - 48, 34, done, C.yellow, 7);
     else box(-38, h / 2 - 56, 76, 16, { r: 8, fill: C.line });
   });
@@ -19,7 +19,7 @@ function cabinet(x, y, t, begin, { done } = {}) {
   STEPS.forEach((label, i) => {
     const p = P(t, begin + i * 0.09, 0.6);
     const pulse = done ? 0 : Math.sin(clamp((t - begin - 1.3 - i * 0.16) / 0.6) * Math.PI);
-    at(0, mix(60, 0, p), { a: p }, () => drawer(x + (i % 3) * 292, y + Math.floor(i / 3) * 212, 280, 200,
+    at(0, mix(60, 0, p), { a: p }, () => drawer(x + (i % 2) * 438, y + Math.floor(i / 2) * 212, 426, 200,
       { n: i + 1, label, open: pulse, on: pulse > 0.1, done: done ? P(t, done + i * 0.12, 0.4) : 0 }));
   });
 }
@@ -32,10 +32,10 @@ const introScene = {
     at(130, mix(390, 350, a), { a }, () => T('동네 도서관', 0, 0, { size: 104, w: 800, c: C.card }));
     at(130, mix(520, 480, b), { a: b }, () => T('도서 대여 DB', 0, 0, { size: 104, w: 800, c: C.yellow }));
     fade(c, () => {
-      T('9단계로', 130, 680, { size: 60, w: 800, c: C.card });
-      wordRoll(ROLL_WORDS, 130 + widthOf('9단계로 ', { size: 60, w: 800 }), 680, t, [1.5, 2.5, 3.5]);
+      T(`${STEPS.length}단계로`, 130, 680, { size: 60, w: 800, c: C.card });
+      wordRoll(ROLL_WORDS, 130 + widthOf(`${STEPS.length}단계로 `, { size: 60, w: 800 }), 680, t, [1.5, 2.5, 3.5]);
     });
-    cabinet(920, 226, t, 0.3);
+    cabinet(920, 122, t, 0.3);
   },
 };
 

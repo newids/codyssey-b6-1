@@ -100,7 +100,7 @@ function stat(value, unit, x, y, { size = 120, c = C.card, label } = {}) {
 }
 
 const STEPS = ['환경 준비', '주제와 테이블 설계', '스키마 작성', '샘플 데이터 입력', '제약조건 동작 확인',
-  '핵심 쿼리 15개', '보너스 과제', '실행 결과 저장', '최종 검증과 제출'];
+  '핵심 쿼리 15개', '보너스 과제', '최종 검증과 제출'];
 
 function hud(step, caption, capP, a) {
   fade(a, () => {
@@ -109,7 +109,7 @@ function hud(step, caption, capP, a) {
     T(STEPS[step - 1], 130 + w + 24, 74, { size: 54, w: 800, c: C.card });
     at(130, 134, { a: capP }, () => T(caption, 0, 0, { size: 31, w: 500, c: C.pale }));
     STEPS.forEach((_, i) => {
-      const x = 1790 - (9 - i) * 52 + 6, n = i + 1;
+      const x = 1790 - (STEPS.length - i) * 52 + 6, n = i + 1;
       box(x, 52, 44, 44, n < step ? { r: 8, fill: C.pale } : n === step ? { r: 8, fill: C.yellow } : { r: 8, stroke: C.line });
       T(n, x + 22, 75, { size: 24, w: 700, align: 'center', c: n <= step ? C.ink : C.pale });
     });
