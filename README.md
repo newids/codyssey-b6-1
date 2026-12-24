@@ -48,7 +48,7 @@ python3 -m unittest discover -s tests -v
 
 ## 시연 재생기
 
-[`demo/player/index.html`](demo/player/index.html)을 브라우저로 열면 SQL이 처리되는 과정을 한 단계씩 볼 수 있습니다. 파일 하나로 되어 있어 인터넷 없이도 열립니다.
+[웹에서 바로 열거나](https://newids.github.io/codyssey-b6-1/) [`demo/player/index.html`](demo/player/index.html)을 브라우저로 열면 SQL이 처리되는 과정을 한 단계씩 볼 수 있습니다. 파일 하나로 되어 있어 인터넷 없이도 열립니다.
 
 | 시연 | 내용 | 1배속 재생 시간 |
 |------|------|------|
@@ -75,7 +75,7 @@ python3 demo/player/build_player.py
 sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
-demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: walkthrough.mp4 · index.html)
+demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: index.html · *.js)
 tests/      스키마/데이터/제약조건/쿼리/재생기 검증 (unittest, 표준 라이브러리만)
 docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png
 ```
@@ -90,5 +90,5 @@ docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX 
 | [docs/LEARNING.md](docs/LEARNING.md) | 학습 내용 요약: 개념 정리 |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | 평가항목별 답변 |
 | [docs/DEMO.md](docs/DEMO.md) | 시연 순서와 멘트 |
-| [demo/video/walkthrough.mp4](demo/video/walkthrough.mp4) | 모션 그래픽(2분 47초, 무음): STEP_BY_STEP 9단계의 과정과 실행 결과. `demo/video/index.html`을 열면 브라우저에서도 재생. 일부 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 레시피를 캔버스로 다시 구현 |
+| [모션 그래픽 영상(mp4)](https://newids.github.io/codyssey-b6-1/video/walkthrough.mp4) | 모션 그래픽(2분 47초, 무음): STEP_BY_STEP 9단계의 과정과 실행 결과. [브라우저 재생](https://newids.github.io/codyssey-b6-1/video/)도 가능. mp4는 저장소에 두지 않고 `main`에 푸시하면 GitHub Actions가 녹화해 배포하며, 직접 만들려면 `python3 scripts/render_motion.py`를 실행. 일부 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 레시피를 캔버스로 다시 구현 |
 | [docs/APPENDIX.md](docs/APPENDIX.md) | 부록: 반복되는 CASE 식을 CTE로 없애기, CHECK 제약조건, ORM, N:N 관계 |

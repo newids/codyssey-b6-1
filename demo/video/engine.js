@@ -10,7 +10,7 @@ const C = {
   yellow: '#FFD23F', red: '#D9341F', redSoft: '#FF9C8A', blue: '#2746C4', term: '#0E241D',
 };
 const SANS = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-const MONO = 'Menlo, Consolas, "Apple SD Gothic Neo", "Noto Sans KR", monospace';
+const MONO = 'Menlo, Consolas, "DejaVu Sans Mono", "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", monospace';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, p) => a + (b - a) * p;
