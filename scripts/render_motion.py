@@ -1,4 +1,4 @@
-"""demo/video/index.html을 프레임 단위로 그리고 소리를 입혀 demo/video/walkthrough.mp4로 저장한다.
+"""demo/video/stage.html을 프레임 단위로 그리고 소리를 입혀 demo/video/walkthrough.mp4로 저장한다.
 
 필요: ffmpeg, pip install numpy playwright && playwright install chromium
 사용: python3 scripts/render_motion.py                  전체 영상
@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = ROOT / "demo" / "video" / "index.html"
+HTML = ROOT / "demo" / "video" / "stage.html"
 MP4 = ROOT / "demo" / "video" / "walkthrough.mp4"
 FPS = 30
 JPEG_QUALITY = 0.95

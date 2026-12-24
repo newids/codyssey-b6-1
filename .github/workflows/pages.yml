@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: demo/video/walkthrough.mp4
-          key: video-${{ hashFiles('demo/video/*.html', 'demo/video/*.js', 'demo/video/narration.json', 'demo/video/narration/*.m4a', 'scripts/render_motion.py', 'scripts/motion_sound.py', '.github/workflows/pages.yml') }}
+          key: video-${{ hashFiles('demo/video/stage.html', 'demo/video/*.js', 'demo/video/narration.json', 'demo/video/narration/*.m4a', 'scripts/render_motion.py', 'scripts/motion_sound.py', '.github/workflows/pages.yml') }}
       - name: Install fonts and recorder
         if: steps.video.outputs.cache-hit != 'true'
         run: |

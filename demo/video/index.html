@@ -7,21 +7,15 @@
 <style>
   html, body { margin: 0; height: 100%; background: #173C32; }
   body { display: grid; place-items: center; }
-  canvas { display: block; width: min(100vw, 177.78vh); height: auto; }
+  video { display: block; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; }
 </style>
 </head>
 <body>
-<canvas id="stage" width="1920" height="1080" role="img"
-  aria-label="도서관 대여 데이터베이스를 8단계로 만드는 과정과 실행 결과를 보여 주는 애니메이션"></canvas>
-<script src="data.js"></script>
-<script src="engine.js"></script>
-<script src="moves.js"></script>
-<script src="space.js"></script>
-<script src="scenes-model.js"></script>
-<script src="scenes-query.js"></script>
-<script src="scenes-tour.js"></script>
-<script src="scenes-finish.js"></script>
-<script src="main.js"></script>
-<script src="sound.js"></script>
+<!-- mp4는 저장소에 없다. 옆에 파일이 없으면 웹에 배포된 영상을 재생한다. -->
+<video controls autofocus playsinline preload="metadata"
+  aria-label="도서관 대여 데이터베이스를 8단계로 만드는 과정과 실행 결과를 나레이션과 함께 보여 주는 영상">
+  <source src="walkthrough.mp4" type="video/mp4">
+  <source src="https://newids.github.io/codyssey-b6-1/video/walkthrough.mp4" type="video/mp4">
+</video>
 </body>
 </html>
