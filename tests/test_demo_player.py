@@ -84,7 +84,9 @@ class DemoPlayerTest(unittest.TestCase):
     def test_generated_html_is_up_to_date_and_self_contained(self) -> None:
         saved = (ROOT / "demo" / "player" / "index.html").read_text(encoding="utf-8")
         self.assertTrue(saved == self.html, "python3 demo/player/build_player.py를 다시 실행하세요")
-        self.assertNotIn("https://", saved)
+        self.assertNotRegex(saved, r"<link|@import|\bsrc=|url\(|\bfetch\(", "외부 파일을 불러오면 인터넷 없이 열리지 않습니다")
+        for link in ("https://newids.github.io/codyssey-b6-1/video/", "https://github.com/newids/codyssey-b6-1"):
+            self.assertIn(f'href="{link}"', saved)
 
 
 if __name__ == "__main__":
