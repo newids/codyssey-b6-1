@@ -20,24 +20,29 @@ TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
 CLEAN = f"{TRIM},{TRIM},loudnorm=I=-18:TP=-2:LRA=7,aresample=44100"
 
 
-def main() -> None:
+def speak(lines: list[dict], out: Path) -> None:
+    """lines의 text를 읽어 out/<id>.m4a로 저장한다."""
     from supertonic import TTS
 
-    lines = json.loads((VIDEO / "narration.json").read_text(encoding="utf-8"))
-    wanted = set(sys.argv[1:]) or {line["id"] for line in lines}
-    if unknown := wanted - {line["id"] for line in lines}:
-        sys.exit(f"narration.json에 없는 id: {', '.join(sorted(unknown))}")
-    out = VIDEO / "narration"
     out.mkdir(exist_ok=True)
     engine = TTS(auto_download=True)
     style = engine.get_voice_style(voice_name=VOICE)
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / "raw.wav"
-        for line in (line for line in lines if line["id"] in wanted):
+        for line in lines:
             speech, _ = engine.synthesize(line["text"], voice_style=style, lang="ko", speed=SPEED, total_steps=STEPS)
             engine.save_audio(speech, str(raw))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", CLEAN, "-ac", "1",
                             "-c:a", "aac", "-b:a", "96k", str(out / f"{line['id']}.m4a")], check=True)
+
+
+def main() -> None:
+    lines = json.loads((VIDEO / "narration.json").read_text(encoding="utf-8"))
+    wanted = set(sys.argv[1:]) or {line["id"] for line in lines}
+    if unknown := wanted - {line["id"] for line in lines}:
+        sys.exit(f"narration.json에 없는 id: {', '.join(sorted(unknown))}")
+    out = VIDEO / "narration"
+    speak([line for line in lines if line["id"] in wanted], out)
     print(f"saved: {out} ({len(wanted)}개)")
 
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B6-1 평가 답변 영상 · 녹화용 화면</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #173C32; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; width: min(100vw, 177.78vh); height: auto; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080" role="img" aria-label="평가 질문 15개와 답변을 차례로 설명하는 애니메이션"></canvas>
+<!-- 그리기 도구와 실행 결과 데이터는 demo/video의 것을 함께 쓴다 -->
+<script src="../video/data.js"></script>
+<script src="../video/engine.js"></script>
+<script src="../video/moves.js"></script>
+<script src="../video/space.js"></script>
+<script src="content.js"></script>
+<script src="frame.js"></script>
+<script src="answers-1.js"></script>
+<script src="answers-2.js"></script>
+<script src="answers-3.js"></script>
+<script src="answers-4.js"></script>
+<script src="cues.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

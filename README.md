@@ -50,6 +50,8 @@ python3 -m unittest discover -s tests -v
 
 [웹에서 바로 열거나](https://newids.github.io/codyssey-b6-1/) [`demo/player/index.html`](demo/player/index.html)을 브라우저로 열면 SQL이 처리되는 과정을 한 단계씩 볼 수 있습니다. 파일 하나로 되어 있어 인터넷 없이도 열립니다.
 
+평가항목별 답변은 [평가 답변 영상](https://newids.github.io/codyssey-b6-1/evaluation/)으로도 볼 수 있습니다.
+
 | 시연 | 내용 | 1배속 재생 시간 |
 |------|------|------|
 | 평가 시연 | 평가항목 15개를 질문 순서대로 확인 (비슷한 질문은 한 장으로 묶음) | 약 9분 |
@@ -75,7 +77,7 @@ python3 demo/player/build_player.py
 sql/        00_check · 01_schema · 02_seed · 03_queries · 04_bonus
 results/    쿼리별 실행 결과 텍스트 (run_all.sh가 생성)
 scripts/    run_all.sh(전체 실행) · sql_runner.py(섹션별 실행·결과 저장) · render_erd.py
-demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: index.html 영상 플레이어 · stage.html 녹화용 화면 · *.js · narration/ 음성)
+demo/       player/(시연 재생기: index.html · build_player.py 생성기 · scenes/ 장면 · template.html 화면) · video/(모션 그래픽: index.html 영상 플레이어 · stage.html 녹화용 화면 · *.js · narration/ 음성) · evaluation/(평가 답변 영상: index.html 플레이어 · stage.html 녹화용 화면 · script.json 대본 · build_evaluation.py 생성기 · *.js · voice/ 음성)
 tests/      스키마/데이터/제약조건/쿼리/재생기 검증 (unittest, 표준 라이브러리만)
 docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX · erd.html/png
 ```
@@ -91,4 +93,5 @@ docs/       STEP_BY_STEP · GUIDE · LEARNING · EVALUATION · DEMO · APPENDIX 
 | [docs/EVALUATION.md](docs/EVALUATION.md) | 평가항목별 답변 |
 | [docs/DEMO.md](docs/DEMO.md) | 시연 순서와 멘트 |
 | [모션 그래픽 영상(mp4)](https://newids.github.io/codyssey-b6-1/video/walkthrough.mp4) | 모션 그래픽(2분 40초, 한국어 나레이션·배경음악·효과음): STEP_BY_STEP의 과정과 실행 결과(8단계 "실행 결과 저장"은 빼고 번호를 다시 매김). [영상 플레이어](https://newids.github.io/codyssey-b6-1/video/)(`demo/video/index.html`)로도 볼 수 있음. mp4는 저장소에 두지 않고 `main`에 푸시하면 GitHub Actions가 녹화해 배포하며, 직접 만들려면 `python3 scripts/render_motion.py`를 실행. 소리는 mp4에만 있고 브라우저 재생에는 없음. 나레이션은 [Supertonic](https://github.com/supertone-inc/supertonic)으로 만든 AI 합성 음성이며, 대본(`demo/video/narration.json`)을 고치면 `python3 scripts/make_narration.py`로 다시 만듦. 배경음악과 효과음은 `scripts/motion_sound.py`가 직접 합성. 일부 움직임은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 샷 레시피를 캔버스로 다시 구현 |
+| [평가 답변 영상(mp4)](https://newids.github.io/codyssey-b6-1/evaluation/evaluation.mp4) | 모션 그래픽(약 7분 40초, 한국어 나레이션·배경음악·효과음): 평가항목 15개의 질문을 하나씩 보여 주고 실행 결과로 답함. [평가 영상 플레이어](https://newids.github.io/codyssey-b6-1/evaluation/)(`demo/evaluation/index.html`)에서 항목별로 이동할 수 있고, 주소 끝에 `#3-2`처럼 붙여도 됨. mp4는 저장소에 두지 않고, 관련 파일이 바뀐 채 `main`에 푸시하면 GitHub Actions가 다시 녹화함. 직접 만들려면 `python3 scripts/render_motion.py --film evaluation`. 대본(`demo/evaluation/script.json`)을 고치면 `python3 demo/evaluation/build_evaluation.py --voice`로 음성과 시간표를 다시 만들고, 평가항목이나 SQL만 바뀌면 `--voice` 없이 실행. 확인은 `python3 -m unittest discover -s demo/evaluation` |
 | [docs/APPENDIX.md](docs/APPENDIX.md) | 부록: 반복되는 CASE 식을 CTE로 없애기, CHECK 제약조건, ORM, N:N 관계 |

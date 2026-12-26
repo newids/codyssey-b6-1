@@ -80,7 +80,7 @@ def check_constraints(cwd: Path) -> dict:
 
 def collect(work: Path) -> dict:
     for name in ("sql", "scripts", "tests", "demo"):
-        shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("__pycache__", "video"))
+        shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("__pycache__", "video", "evaluation"))
     shutil.copy(ROOT / "B6-1 평가항목.md", work)  # 재생기 테스트가 질문 원문을 읽는다
     db = work / "library.db"
     versions = {"sqlite": run(work, "sqlite3", "--version"), "python": run(work, "python3", "--version")}

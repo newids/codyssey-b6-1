@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .serena/
 demo/video/*.mp4
+demo/evaluation/*.mp4

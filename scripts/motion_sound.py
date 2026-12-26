@@ -16,6 +16,7 @@ MUSIC_GAIN, EFFECT_GAIN, VOICE_GAIN = 0.34, 0.52, 1.0
 DUCK_MUSIC, DUCK_EFFECT = 0.45, 0.60  # 말하는 동안 줄이는 비율
 LOUDNESS, CEILING_DB = -16.0, -1.5
 BARS = 64  # 마무리 장면이 시작할 때 마지막 화음이 울리도록 앞부분을 64마디로 나눈다
+BAR_SECONDS = 2.5  # 다른 영상에서 마디 수를 정할 때 쓰는 한 마디의 길이
 MIN_GAP = 0.2  # 나레이션 문장 사이의 최소 간격(초)
 
 
@@ -149,17 +150,17 @@ def bass(note: float, length: float) -> np.ndarray:
     return (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t)) * np.exp(-1.2 * t) * np.minimum(1, t / 0.01) * np.minimum(1, (length - t) / 0.05)
 
 
-def music(scenes: list[dict], size: int) -> np.ndarray:
+def music(scenes: list[dict], size: int, bars: int = BARS, arrange: dict = ARRANGE) -> np.ndarray:
     track = np.zeros((2, size))
     end = scenes[-1]["start"]
-    bar = end / BARS
+    bar = end / bars
     beat = bar / 4
     kick, brush = tone(95, 46, 0.22, 16), tone(5000, 5000, 0.07, 60, 1.0, 2)
-    for n in range(BARS):
+    for n in range(bars):
         at = n * bar
         root, chord = FORM[n // 4 % len(FORM)][n % 4]
         # 마디 가운데가 놓인 장면의 편성을 쓴다. 적지 않은 장면은 앞 장면을 잇는다
-        named = [ARRANGE[s["name"]] for s in scenes if s["start"] <= at + bar / 2 and s["name"] in ARRANGE]
+        named = [arrange[s["name"]] for s in scenes if s["start"] <= at + bar / 2 and s["name"] in arrange]
         arp, low, drum = named[-1]
         for i, note in enumerate(chord):
             place(track, pad(note, bar + 0.6), at, 0.035, (i - 1.5) * 0.4)
@@ -201,9 +202,8 @@ def schedule(lines: list[dict], scenes: list[dict], lengths: dict[str, float]) -
     return plan
 
 
-def narration(scenes: list[dict], size: int) -> np.ndarray:
-    lines = json.loads((VIDEO / "narration.json").read_text(encoding="utf-8"))
-    clips = {line["id"]: read_audio(VIDEO / "narration" / f"{line['id']}.m4a") for line in lines}
+def narration(scenes: list[dict], size: int, lines: list[dict], folder: Path) -> np.ndarray:
+    clips = {line["id"]: read_audio(folder / f"{line['id']}.m4a") for line in lines}
     track = np.zeros(size)
     for at, name in schedule(lines, scenes, {k: len(v) / RATE for k, v in clips.items()}):
         first = int(at * RATE)
@@ -228,12 +228,19 @@ def write_wav(path: Path, track: np.ndarray, filters: str = "anull") -> None:
                     "-ar", str(RATE), "-c:a", "pcm_s16le", str(path)], input=track.T.astype(np.float32).tobytes(), check=True)
 
 
-def write_soundtrack(sound: dict, work: Path) -> Path:
-    """화면의 window.SOUND를 받아 완성된 소리(wav)를 work 폴더에 만든다."""
+def write_soundtrack(sound: dict, work: Path, voices: Path = VIDEO / "narration") -> Path:
+    """화면의 window.SOUND를 받아 완성된 소리(wav)를 work 폴더에 만든다.
+
+    narration과 arrange가 없으면 가이드 영상(demo/video)의 대본과 편성을 쓴다. voices는 음성 파일 폴더다.
+    """
     size = int(sound["duration"] * RATE)
-    voice = narration(sound["scenes"], size)
+    lines = sound.get("narration") or json.loads((VIDEO / "narration.json").read_text(encoding="utf-8"))
+    voice = narration(sound["scenes"], size, lines, voices)
+    arrange = sound.get("arrange", ARRANGE)
+    # 네 마디 단위로 끝나야 화음이 제자리로 돌아온다
+    bars = BARS if arrange is ARRANGE else 4 * round(sound["scenes"][-1]["start"] / BAR_SECONDS / 4)
     mixed = (np.stack([voice, voice]) * VOICE_GAIN
-             + music(sound["scenes"], size) * MUSIC_GAIN * ducking(voice, DUCK_MUSIC)
+             + music(sound["scenes"], size, bars, arrange) * MUSIC_GAIN * ducking(voice, DUCK_MUSIC)
              + effects(sound["cues"], size) * EFFECT_GAIN * ducking(voice, DUCK_EFFECT))
     draft, final = work / "draft.wav", work / "soundtrack.wav"
     write_wav(draft, mixed * 0.5)

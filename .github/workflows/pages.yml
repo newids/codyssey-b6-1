@@ -1,5 +1,5 @@
-# 시연 재생기(demo/player)와 모션 그래픽(demo/video)을 GitHub Pages에 배포한다.
-# mp4는 저장소에 두지 않고 여기서 녹화하고 소리를 입힌다. 영상에 영향을 주는 파일이 그대로면 캐시에 있는 mp4를 쓴다.
+# 시연 재생기(demo/player), 가이드 영상(demo/video), 평가 답변 영상(demo/evaluation)을 GitHub Pages에 배포한다.
+# mp4는 저장소에 두지 않고 여기서 녹화하고 소리를 입힌다. 영상마다 캐시가 따로 있어, 영향을 주는 파일이 바뀐 영상만 다시 녹화한다.
 name: Deploy demo
 
 on:
@@ -40,6 +40,11 @@ jobs:
       # 재생기가 현재 SQL로 만든 최신 파일인지도 여기서 확인된다.
       - name: Run tests
         run: python3 -m unittest discover -s tests
+      # 캐시를 쓰는 날에도 대본·음성·SQL이 바뀌었는데 화면 데이터가 옛것이면 여기서 멈춘다.
+      - name: Check evaluation video sources
+        run: |
+          pip install -q "numpy==$NUMPY_VERSION"
+          python3 -m unittest discover -s demo/evaluation
       # 글꼴과 Playwright 버전은 이 파일에 있으므로 키에 이 파일도 넣는다.
       - name: Restore recorded video
         id: video
@@ -47,8 +52,15 @@ jobs:
         with:
           path: demo/video/walkthrough.mp4
           key: video-${{ hashFiles('demo/video/stage.html', 'demo/video/*.js', 'demo/video/narration.json', 'demo/video/narration/*.m4a', 'scripts/render_motion.py', 'scripts/motion_sound.py', '.github/workflows/pages.yml') }}
+      # 평가 영상은 demo/video의 공통 그리기 코드도 함께 쓴다.
+      - name: Restore recorded evaluation video
+        id: evaluation
+        uses: actions/cache@v6
+        with:
+          path: demo/evaluation/evaluation.mp4
+          key: evaluation-${{ hashFiles('demo/evaluation/stage.html', 'demo/evaluation/*.js', 'demo/evaluation/voice/*.m4a', 'demo/video/data.js', 'demo/video/engine.js', 'demo/video/moves.js', 'demo/video/space.js', 'scripts/render_motion.py', 'scripts/motion_sound.py', '.github/workflows/pages.yml') }}
       - name: Install fonts and recorder
-        if: steps.video.outputs.cache-hit != 'true'
+        if: steps.video.outputs.cache-hit != 'true' || steps.evaluation.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq ffmpeg fontconfig fonts-dejavu-core
@@ -66,12 +78,16 @@ jobs:
         run: |
           python3 -m unittest discover -s demo/video
           python3 scripts/render_motion.py
+      - name: Record evaluation video
+        if: steps.evaluation.outputs.cache-hit != 'true'
+        run: python3 scripts/render_motion.py --film evaluation
       # Pages는 매번 사이트 전체를 바꾸므로 mp4도 항상 넣는다.
       - name: Prepare site
         run: |
-          mkdir -p _site/video
+          mkdir -p _site/video _site/evaluation
           cp demo/player/index.html _site/index.html
           cp demo/video/*.html demo/video/*.js demo/video/walkthrough.mp4 _site/video/
+          cp demo/evaluation/*.html demo/evaluation/*.js demo/evaluation/evaluation.mp4 _site/evaluation/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

@@ -85,7 +85,8 @@ class DemoPlayerTest(unittest.TestCase):
         saved = (ROOT / "demo" / "player" / "index.html").read_text(encoding="utf-8")
         self.assertTrue(saved == self.html, "python3 demo/player/build_player.py를 다시 실행하세요")
         self.assertNotRegex(saved, r"<link|@import|\bsrc=|url\(|\bfetch\(", "외부 파일을 불러오면 인터넷 없이 열리지 않습니다")
-        for link in ("https://newids.github.io/codyssey-b6-1/video/", "https://github.com/newids/codyssey-b6-1"):
+        for link in ("https://newids.github.io/codyssey-b6-1/video/", "https://newids.github.io/codyssey-b6-1/evaluation/",
+                     "https://github.com/newids/codyssey-b6-1"):
             self.assertIn(f'href="{link}"', saved)
 
 
